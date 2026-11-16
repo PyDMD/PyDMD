@@ -384,6 +384,10 @@ class BOPDMDOperator(DMDOperator):
         :rtype: numpy.ndarray
         """
 
+        # Work on a copy: the DC mode is marked with NaN below, which must not
+        # leak into the caller's array (e.g. the initial guess shared by bags).
+        eigenvalues = np.array(eigenvalues, copy=True)
+
         num_eigs = len(eigenvalues)
         new_eigs = np.empty(num_eigs, dtype=np.complex64)
 
@@ -486,6 +490,11 @@ class BOPDMDOperator(DMDOperator):
 
         if isfunction(self._eig_constraints):
             return self._eig_constraints(eigenvalues)
+
+        # Work on a copy: the constraints below modify eigenvalues in place,
+        # which must not leak into the caller's array (e.g. the initial guess
+        # shared by bags).
+        eigenvalues = np.array(eigenvalues, copy=True)
 
         if "conjugate_pairs" in self._eig_constraints:
             eigenvalues = self._force_conj_pairs(eigenvalues)
