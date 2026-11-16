@@ -237,6 +237,8 @@ class BOPDMDOperator(DMDOperator):
         self._amplitudes_std = None
         self._Atilde = None
         self._A = None
+        self._dt = None
+        self._tlen = None
 
     @property
     def varpro_opts(self):
@@ -247,6 +249,36 @@ class BOPDMDOperator(DMDOperator):
         :rtype: tuple
         """
         return self._varpro_opts
+
+    @property
+    def dt(self):
+        """
+        Get the typical time step of the data, used by the "nyquist"
+        eigenvalue constraint. Set by `compute_operator`.
+
+        :return: the most common time step.
+        :rtype: float
+        """
+        return self._dt
+
+    @dt.setter
+    def dt(self, value):
+        self._dt = value
+
+    @property
+    def tlen(self):
+        """
+        Get the length of the time window, used by the "nyquist" and growth
+        "limited" eigenvalue constraints. Set by `compute_operator`.
+
+        :return: the length of the time window.
+        :rtype: float
+        """
+        return self._tlen
+
+    @tlen.setter
+    def tlen(self, value):
+        self._tlen = value
 
     @property
     def A(self):
@@ -507,7 +539,7 @@ class BOPDMDOperator(DMDOperator):
                 )
             else:
                 raise ValueError(
-                    "imag_pairs can only be used when a DC mode is " "present."
+                    "imag_pairs can only be used when a DC mode is present."
                 )
 
         # Limits on the real components

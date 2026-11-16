@@ -635,7 +635,9 @@ def test_eig_constraints_nyquist():
             -0.3 - 0.1j,
         ]
     )
-    expected_eigs = np.array([-0.1, -0.1, -0.2 + 1j, -0.2 - 1j, -0.3, -0.3])
+    expected_nyquist_eigs = np.array(
+        [-0.1, -0.1, -0.2 + 1j, -0.2 - 1j, -0.3, -0.3]
+    )
 
     BDO = BOPDMDOperator(
         None,
@@ -655,11 +657,11 @@ def test_eig_constraints_nyquist():
     )
     # These are normally set in compute_operator. Upper limit is 5 Hz
     # (|imag| ~ 31.4) and lower limit is 1/40 Hz (|imag| ~ 0.157).
-    BDO._dt = 0.1
-    BDO._tlen = 10.0
+    BDO.dt = 0.1
+    BDO.tlen = 10.0
 
     new_eigs = BDO._push_eigenvalues(np.copy(eigs))
-    np.testing.assert_array_equal(new_eigs, expected_eigs)
+    np.testing.assert_array_equal(new_eigs, expected_nyquist_eigs)
 
 
 def test_eig_constraints_limited_growth():
@@ -680,7 +682,7 @@ def test_eig_constraints_limited_growth():
         ]
     )
 
-    # (real_eig_limit, expected eigenvalues). With _tlen = 10, a limit of 2
+    # (real_eig_limit, expected eigenvalues). With tlen = 10, a limit of 2
     # allows real parts up to ln(2) / 10 ~ 0.069 and a limit of 1 allows no
     # growth at all.
     cases = [
@@ -688,7 +690,7 @@ def test_eig_constraints_limited_growth():
         (1.0, np.array([1j, 2j, -0.5 + 3j])),
     ]
 
-    for real_eig_limit, expected_eigs in cases:
+    for real_eig_limit, expected_limited_eigs in cases:
         BDO = BOPDMDOperator(
             None,
             None,
@@ -706,10 +708,10 @@ def test_eig_constraints_limited_growth():
             real_eig_limit,
         )
         # Normally set in compute_operator.
-        BDO._tlen = 10.0
+        BDO.tlen = 10.0
 
         new_eigs = BDO._push_eigenvalues(np.copy(eigs))
-        np.testing.assert_array_equal(new_eigs, expected_eigs)
+        np.testing.assert_array_equal(new_eigs, expected_limited_eigs)
 
 
 def test_plot_mode_uq():
