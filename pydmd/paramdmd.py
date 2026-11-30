@@ -205,19 +205,18 @@ class ParametricDMD:
     @property
     def parameters(self):
         """
-        The new parameters to be used in `reconstructed_data`, represented
-        as a 2D array (the index of the parameter vary along the first
-        dimension). For, instance, the following feeds a set of four 3D
-        parameters to `ParametricDMD`:
+        The new parameters to be used in `reconstructed_data`, with one
+        parameter vector per row. For a fitted model ``pdmd``, the following
+        sets four parameter vectors with three components each:
 
-            >>> from pydmd import ParametricDMD
-            >>> pdmd = ParametricDMD(...)
-            >>> pdmd.fit(...)
+            >>> import numpy as np
             >>> p0 = [0.1, 0.2, 0.1]
-            >>> p1 = [0.1, 0.2, 0.3],
-            >>> p2 = [0.2, 0.2, 0.2],
+            >>> p1 = [0.1, 0.2, 0.3]
+            >>> p2 = [0.2, 0.2, 0.2]
             >>> p3 = [0.1, 0.2, 0.2]
-            >>> pdmd.parameters = np.array([p0,p1,p2,p3])
+            >>> pdmd.parameters = np.array([p0, p1, p2, p3])
+            >>> pdmd.parameters.shape
+            (4, 3)
 
         Therefore, when we collect the results from `reconstructed_data`:
 
@@ -226,7 +225,6 @@ class ParametricDMD:
             >>> rec_p0 = result[0]
             >>> # reconstruction corresponding to p1
             >>> rec_p1 = result[1]
-            >>> ...
 
         :getter: Return the current parameters.
         :setter: Change the current parameters.
