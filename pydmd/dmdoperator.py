@@ -81,9 +81,14 @@ class DMDOperator:
         atilde = self._least_square_operator(U, s, V, Y)
 
         if self._forward_backward:
-            # b stands for "backward"
-            bU, bs, bV = compute_svd(Y, svd_rank=len(s))
-            atilde_back = self._least_square_operator(bU, bs, bV, X)
+            # Fit the backward operator in the basis U of X, so that both
+            # operators share one basis (Dawson et al. 2016, Eqs. 13-15).
+            X_tilde = U.T.conj().dot(X)
+            Y_tilde = U.T.conj().dot(Y)
+            bU, bs, bV = compute_svd(Y_tilde, svd_rank=-1)
+            atilde_back = bU.dot(
+                self._least_square_operator(bU, bs, bV, X_tilde)
+            ).dot(bU.T.conj())
             atilde = sqrtm(atilde.dot(np.linalg.inv(atilde_back)))
             if hasattr(np, "complex256") and atilde.dtype == np.complex256:
                 atilde = atilde.astype(np.complex128)

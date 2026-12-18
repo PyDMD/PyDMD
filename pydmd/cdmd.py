@@ -82,9 +82,15 @@ class CDMDOperator(DMDOperator):
         atilde = self._least_square_operator(U, s, V, compressedY)
 
         if self._forward_backward:
-            # b stands for "backward"
-            bU, bs, bV = compute_svd(compressedY, svd_rank=self._svd_rank)
-            atilde_back = self._least_square_operator(bU, bs, bV, compressedX)
+            # Fit the backward operator in the basis U of compressed X, so
+            # that both operators share one basis (Dawson et al. 2016,
+            # Eqs. 13-15).
+            X_tilde = U.T.conj().dot(compressedX)
+            Y_tilde = U.T.conj().dot(compressedY)
+            bU, bs, bV = compute_svd(Y_tilde, svd_rank=-1)
+            atilde_back = bU.dot(
+                self._least_square_operator(bU, bs, bV, X_tilde)
+            ).dot(bU.T.conj())
             atilde = sqrtm(atilde.dot(np.linalg.inv(atilde_back)))
 
         self._Atilde = atilde
