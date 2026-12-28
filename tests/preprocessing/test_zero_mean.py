@@ -1,8 +1,9 @@
 from types import MappingProxyType
 
 import numpy as np
+import pytest
 
-from pydmd import DMDc
+from pydmd import DMD, DMDc
 from pydmd.preprocessing import zero_mean_preprocessing
 
 kwargs = MappingProxyType({"a": 1, "b": 2})
@@ -91,3 +92,22 @@ def test_dmdc():
     dmd.fit(state_data, input_data[:, :-1])
 
     assert isinstance(dmd.reconstructed_data(), np.ndarray)
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("keyword", [False, True])
+def test_fit_preserves_preprocessing_wrapper(nested, keyword):
+    """Fit preserves reconstruction through simple and nested wrappers."""
+    t = np.arange(8) * np.pi / 4
+    X = np.vstack([10 + np.cos(t), 20 + np.sin(t)])
+    dmd = zero_mean_preprocessing(DMD(svd_rank=2), axis=1)
+    if nested:
+        dmd = zero_mean_preprocessing(dmd, axis=None)
+
+    fitted = dmd.fit(X=X) if keyword else dmd.fit(X)
+
+    # The original wrapper reconstructs the input. Chained fit calls must
+    # preserve all post-processing, including both removed means if nested.
+    np.testing.assert_allclose(dmd.reconstructed_data, X)
+    np.testing.assert_allclose(fitted.reconstructed_data, X)
+    assert fitted is dmd
