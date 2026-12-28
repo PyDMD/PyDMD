@@ -28,7 +28,8 @@ class PrePostProcessing(Generic[S]):
 class PrePostProcessingDMD(Generic[S]):
     """
     Pre/post-processing decorator. This class is not thread-safe in case of
-    stateful transformations.
+    stateful transformations. Fitting returns this decorator so that chained
+    operations continue to use pre/post-processing.
 
     :param dmd: DMD instance to be decorated.
     :param pre_processing: Pre-processing function, receives a state holder
@@ -98,7 +99,8 @@ class PrePostProcessingDMD(Generic[S]):
         new_args, new_kwargs = PrePostProcessingDMD._replace_training_data(
             pre_processed_training_data, *args, **kwargs
         )
-        return self._dmd.fit(*new_args, **new_kwargs)
+        self._dmd.fit(*new_args, **new_kwargs)
+        return self
 
     def _reconstructed_data_with_post_processing(self) -> np.ndarray:
         data = self._dmd.reconstructed_data
