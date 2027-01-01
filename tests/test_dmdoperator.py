@@ -95,6 +95,15 @@ def test_rescalemode_auto_singular_values():
     )
 
 
+def test_svd_preserves_energy_rank():
+    from pydmd.utils import compute_rank, compute_svd
+
+    for scale in (1.0, 1e160, 1e-170):
+        x = scale * np.diag([4.0, 3.0, 1.0])
+        assert compute_rank(x, 0.85) == 2
+        assert compute_svd(x, 0.99).s.size == 3
+
+
 def test_call():
     operator = DMDOperator(
         svd_rank=2,

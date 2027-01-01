@@ -81,8 +81,14 @@ def _compute_rank(
     if svd_rank == 0:
         rank = _svht(sigma_svd, rows, cols)
     elif 0 < svd_rank < 1:
-        cumulative_energy = np.cumsum(sigma_svd**2 / (sigma_svd**2).sum())
-        rank = np.searchsorted(cumulative_energy, svd_rank) + 1
+        # A common power of two cancels in the energy fraction. Use it
+        # before squaring so both tiny and very large spectra are usable.
+        if not sigma_svd.size or sigma_svd[0] == 0:
+            return 1
+        _, exponent = np.frexp(sigma_svd[0])
+        scaled = np.ldexp(sigma_svd.astype(np.float64, copy=False), -exponent)
+        energy = np.cumsum(scaled**2)
+        rank = np.searchsorted(energy / energy[-1], svd_rank) + 1
     elif svd_rank >= 1 and isinstance(svd_rank, int):
         rank = min(svd_rank, sigma_svd.size)
     else:
